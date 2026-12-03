@@ -224,6 +224,9 @@ _Serif is optional for long-form editorial only; the default UI is sans._
 - Generous whitespace; calm and uncluttered — healthcare, not retail.
 - Cards: 12px radius, 1px Border, soft shadow.
 - Reading pages ~720px wide; wider grids for galleries/reports.
+- Newsletter "Highlights" cards: two columns from 40rem (one below), full
+  wrapper width to align with the stat band; an odd last card spans both
+  columns (2026-12-03).
 
 ## 5. Imagery
 
