@@ -36,8 +36,13 @@ and stop here. It already enforces the human-review gate and audit row.
 - Every `photo` and every `feature_split` photo needs `consent_confirmed: true`,
   or the block refuses to save. Set it only when the maintainer has said so for
   that photo. If unsure, prefer a context shot (brand-guidelines §5).
-- Upload photos at full resolution. Wagtail makes the renditions. Never upload a
-  thumbnail (under about 1000px on the long side) as a final image; flag it.
+- **Resize every photo before any production upload**: 2000px on the long side,
+  JPEG quality about 85. Never upload a phone or WhatsApp original (a 12 MP JPEG
+  OOM-killed a worker and took the site down on 2026-12-03). macOS:
+  `sips -Z 2000 -s formatOptions 85 in.jpeg --out out.jpeg`. Upload one image
+  per call, then check `/healthz` returns 200. Wagtail makes the renditions.
+  Never upload a thumbnail (under about 1000px on the long side) as a final
+  image; flag it.
 
 ## Step 3 — compose the body from these blocks only
 

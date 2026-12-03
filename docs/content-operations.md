@@ -40,6 +40,15 @@ This requires the operator's SSH public key registered under Render →
 Account Settings → SSH Public Keys. Reusing an existing local keypair
 (`~/.ssh/id_ed25519` or similar) is fine — only the public key is shared.
 
+### Uploading photos
+
+Resize every photo to **2000px on the long side, JPEG quality about 85**
+before uploading it to production; never upload a phone or WhatsApp original.
+On macOS: `sips -Z 2000 -s formatOptions 85 in.jpeg --out out.jpeg`. Upload
+one image per call, then check `/healthz` returns 200. Why: on 2026-12-03 a
+4032x3024 (12 MP) JPEG got a gunicorn worker OOM-killed on the memory-tight
+Render instance, and the site returned 502 for about 2 to 4 minutes.
+
 ## Guardrails
 
 This path writes directly to the production database with no draft/review
