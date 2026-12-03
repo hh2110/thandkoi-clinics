@@ -40,14 +40,19 @@ This requires the operator's SSH public key registered under Render →
 Account Settings → SSH Public Keys. Reusing an existing local keypair
 (`~/.ssh/id_ed25519` or similar) is fine — only the public key is shared.
 
-### Uploading photos
+## Uploading photos
 
-Resize every photo to **2000px on the long side, JPEG quality about 85**
-before uploading it to production; never upload a phone or WhatsApp original.
-On macOS: `sips -Z 2000 -s formatOptions 85 in.jpeg --out out.jpeg`. Upload
-one image per call, then check `/healthz` returns 200. Why: on 2026-12-03 a
-4032x3024 (12 MP) JPEG got a gunicorn worker OOM-killed on the memory-tight
-Render instance, and the site returned 502 for about 2 to 4 minutes.
+Applies to every route: SSH shell or Wagtail admin. Resize every photo to
+**2000px on the long side, JPEG quality about 85** before uploading it to
+production; never upload a phone or WhatsApp original. Check the size first
+with `sips -g pixelWidth -g pixelHeight in.jpeg`, and do not resize a
+thumbnail (under about 1000px), because `sips -Z` enlarges it; flag it
+instead. On macOS: `sips -Z 2000 -s formatOptions 85 in.jpeg --out out.jpeg`
+(HEIC: add `-s format jpeg`). Upload one image per SSH command or admin
+upload, then check `https://thandkoiclinics.com/healthz` returns 200. Why: on
+2026-12-03 a 4032x3024 (12 MP) JPEG got a gunicorn worker OOM-killed on the
+memory-tight Render instance, and the site returned 502 for about 2 to 4
+minutes.
 
 ## Guardrails
 

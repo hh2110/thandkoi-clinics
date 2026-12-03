@@ -38,11 +38,13 @@ and stop here. It already enforces the human-review gate and audit row.
   that photo. If unsure, prefer a context shot (brand-guidelines §5).
 - **Resize every photo before any production upload**: 2000px on the long side,
   JPEG quality about 85. Never upload a phone or WhatsApp original (a 12 MP JPEG
-  OOM-killed a worker and took the site down on 2026-12-03). macOS:
-  `sips -Z 2000 -s formatOptions 85 in.jpeg --out out.jpeg`. Upload one image
-  per call, then check `/healthz` returns 200. Wagtail makes the renditions.
-  Never upload a thumbnail (under about 1000px on the long side) as a final
-  image; flag it.
+  OOM-killed a worker and took the site down on 2026-12-03). Check first with
+  `sips -g pixelWidth -g pixelHeight in.jpeg`: under about 1000px on the long
+  side is a thumbnail, so flag it and do not resize it (`sips -Z` enlarges).
+  Otherwise, on macOS: `sips -Z 2000 -s formatOptions 85 in.jpeg --out out.jpeg`
+  (HEIC: add `-s format jpeg`). Upload one image per SSH command or admin
+  upload, then check `https://thandkoiclinics.com/healthz` returns 200. Wagtail
+  makes the renditions. Full rule: `docs/content-operations.md`.
 
 ## Step 3 — compose the body from these blocks only
 
