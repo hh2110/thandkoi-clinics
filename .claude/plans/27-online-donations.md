@@ -2,7 +2,10 @@
 
 _Status: 📝 Drafted · Depends on: Plan 05 (Donate page, merged), Plan 25 (privacy
 notice — on branch `plan/25-privacy-notice`, not in `main` when this was written) ·
-Plan 26 is taken by open PR #170 (Postgres move)._
+Plan 26 is taken by open PR #170 (Postgres move). **Autonomy profile: human** (every
+gate stays with the maintainer). **Do not start Phase 1 until Plan 25 has merged and
+Phase 0's gate has passed.** Every claim here about Plan 25's files and wording was
+read from its branch, not from `main`; re-verify after it merges._
 
 **One line:** add a "Donate by card" button that links to a payment gateway's
 **hosted** checkout, for donors outside Pakistan — with no card data and no API
@@ -70,8 +73,9 @@ already has distinct Zakat and Sadaqa sections (Plan 05). The gateway side needs
 either two payment links (one per fund) or a field at checkout. Which is possible
 is a **gateway question** (Phase 0). If only one link is possible, the button sits
 under a line telling the donor to say "Zakat" or "Sadaqa" in the payment note. The
-button uses the **amber Donate styling only** (`button--donate`, brand-guidelines
-§2/§4) and nothing else on the page gets amber by this change.
+button uses the **amber Donate styling only** (`button--donate`; palette in
+brand-guidelines §2, the donate-only rule in §7) and nothing else gets amber by
+this change.
 
 **D3 — Currency is an open question, deliberately.** Ask each gateway: do they take
 USD and GBP, do they convert, and what currency do we settle in (PKR)? Safepay's
@@ -90,6 +94,11 @@ guard doing its job. The notice must name the gateway, say what it receives, and
 settle the **controller/processor wording** (inference: the gateway is the
 processor for card data and the clinic is the controller of the donation — confirm,
 as Plan 25 D1 asks for its own table). This is why Plan 25 must merge first.
+**Decision: the notice names the gateway only while the setting is filled**, so it
+never discloses a service that is not live and never omits one that is. The
+notice template reads the same setting as the Donate page. This conditional has no
+precedent in Plan 25's notice (a hardcoded template), so it is flagged as new
+logic and gets guard tests in both directions.
 
 **D6 — The gateway link lives in a Wagtail site setting, not in code.** A new
 field on the existing contact-and-bank setting (`ContactBankSettings`, Plan 04),
@@ -99,7 +108,13 @@ filled**. **This is the feature flag**: empty = feature off, and clearing it is 
 rollback. No env var, no deploy to toggle. Validate that the value is an `https://`
 URL on an allow-listed host (the chosen gateway's domain), so a mistyped or hijacked
 admin entry cannot send donors to an arbitrary site. Render the link with
-`rel="noopener noreferrer"`.
+`rel="noopener noreferrer"`. The allow-list is one constant listing **both
+candidate gateways' checkout domains**, taken from the real payment link in
+Phase 0 (a checkout subdomain would otherwise be rejected). Switching to a gateway
+whose domain is not listed is the one case that needs a code change; day-to-day
+on/off and link changes never do. Saving this setting already clears the page cache
+(`apps/core/apps.py` connects a catch-all `post_save` receiver whose comment names
+`ContactBankSettings`); Phase 1 adds a test for this field specifically.
 
 **D7 — No "Donate" success/cancel return pages in phase 1.** Link-only means the
 donor stays on the gateway's page. Return URLs are a later phase (needs a webhook
@@ -124,21 +139,20 @@ Phase 0; it can block overseas card giving entirely.
 | Phase | What | Who | Gate to move on |
 |---|---|---|---|
 | **0 — Answers and account** | Team answers the open questions (registered entity? account in its name? who signs?). Bank confirms the account can take online payments. Pick Safepay or PayFast; ask each for **written** confirmation that they onboard this clinic, the currencies and settlement, fees, whether Zakat/Sadaqa can be separated, and receipts. Re-read the SBP list. Clear the foreign-donation question above. **Human only: papers, bank details, KYC. Nothing here is done by an agent.** | Core Group, maintainer | Gateway account approved in the clinic's name **and** a payment link exists. Without it, stop. |
-| **1 — Build** | Setting field + validation (D6); button on the Donate page (amber, hidden when empty); Plan 25 notice and its guard tests updated (D5); tests below. One PR, draft, within the 3-file/250-line guide where possible (likely splits into model+migration, template, privacy notice — three PRs if over). | Agent | Tests green, review clean, maintainer signs off. Ships **dark**: the setting is empty. |
-| **2 — Real test donation** | Maintainer fills the setting in production, then makes **one small real donation** with their own card. Verify: the button shows; the link lands on the right gateway page in the clinic's name; the money arrives in the clinic account in PKR; the gateway's receipt/notification arrives; Zakat vs Sadaqa is recorded. Write expected results first, actual after. Clear the setting and re-check the button disappears (**both directions**). | Maintainer | Money arrived and matched. |
-| **3 — Announce** | Tell donors (see Release plan). | Maintainer | Phase 2 passed. |
+| **1 — Build** | Three tasks, one PR each (3 files / 250 lines, split by file), in order: **27.1** the setting field, validation and migration; **27.2** the Donate page button and its tests; **27.3** the Plan 25 notice change and its guard tests. 27.2 and 27.3 depend on 27.1. Each: draft PR, cold review. | Agent | Tests green, reviews clean, maintainer signs off. Everything ships **dark**: the setting is empty. |
+| **2a — Real test donation, button still hidden** | Maintainer pastes the gateway's payment link **directly into their own browser** (the site is not involved) and makes **one small real donation** with their own card. Verify: the link lands on the right gateway page in the clinic's name; the money arrives in the clinic account in PKR; the gateway's receipt/notification arrives; Zakat vs Sadaqa is recorded. Write expected results first, actual after. | Maintainer | Money arrived and matched. If not, stop: nothing public has changed. |
+| **2b — Go live** | Only now fill the setting in production. Verify: the button shows and its `href` equals the tested link; the privacy notice names the gateway. Clear the setting and re-check **both** disappear, then fill it again. The button is public from this step, which is after settlement is proven. | Maintainer | Both directions confirmed. |
+| **3 — Announce** | Tell donors (see Release plan). | Maintainer | Phase 2b passed. |
 
 ### Tests for Phase 1
 
 - Setting empty → no button on the Donate page; filled → button, correct `href`,
   `rel`, `button--donate`.
 - Validation rejects `http://`, a non-allow-listed host, and `javascript:` URLs.
-- Privacy page names the gateway when and only when the setting is filled — or, if
-  the maintainer prefers, always once the feature ships (decide in D5; **mutation-test
-  the guard** by breaking it and watching it go red).
-- The Donate page cache (Plan 24) is invalidated when the setting changes — settings
-  saves already invalidate it; assert it, since a stale page would keep showing or
-  hiding the button.
+- Privacy page names the gateway when and only when the setting is filled
+  (D5). **Mutation-test the guard**: break it and watch it go red.
+- Saving the new field clears the page cache (Plan 24), so a stale page cannot keep
+  showing or hiding the button.
 - The existing amber-scoping test (`button--donate` only where intended) still passes.
 - Dark-mode and light-mode screenshots of the button on the real page.
 
@@ -148,26 +162,28 @@ Phase 0; it can block overseas card giving entirely.
 |---|---|
 | Site setting field | `ContactBankSettings` (`apps/core/models.py`, Plan 04) |
 | Page shows block only when set | the map embed on the Contact page (`map_embed_url`, Plan 25 background) |
-| Amber button | Plan 05; `button--donate` and its scoping tests in `apps/core/tests.py` |
+| Amber button | Plan 05; brand-guidelines §7; `button--donate` and its scoping tests in `apps/core/tests.py` |
 | Privacy notice + guard | Plan 25 (`apps/core/templates/core/privacy.html`) |
 | Cache invalidation on settings save | Plan 24 Track A |
 
-**Gap with no precedent:** URL host allow-listing on an admin field. Small; decided in
-D6 rather than invented later.
+**Gaps with no precedent:** URL host allow-listing on an admin field (D6), and a
+privacy notice that varies with a setting (D5). Both small; both decided here rather
+than invented later.
 
 ## Feature flag
 
 **The setting itself** (D6). Unlike earlier plans, this one has a real reason for a
 flag: the button must not appear before a gateway account exists and a test
-donation has cleared. Empty by default, so merge and deploy change nothing visible.
+donation has settled. Phase 2a proves the money path with the button still hidden;
+2b makes it public. Empty by default, so merge and deploy change nothing visible.
 
 ## Release plan
 
 | | |
 |---|---|
 | **Access** | The gateway dashboard is held by the named signatory (Phase 0), plus the maintainer if the gateway allows a second user. Wagtail admin access to the setting stays with the existing site admins. Name them in the PR. |
-| **Who is told, when** | Before Phase 2: the bank contact (Amanullah) and the signatory, that a small test payment is coming. At Phase 3: Core Group first, then donors via the next newsletter and the Donate page itself. Message is plain: overseas donors can now give by card; Pakistan donors keep Raast/bank. |
-| **Gate** | Phase 2's end-to-end test donation, verified in the clinic's bank account. No announcement before it. The deploy itself stays human-triggered (`workflow_dispatch`, dated tag) as for every release. |
+| **Who is told, when** | Before Phase 2a: the bank contact (Amanullah) and the signatory, that a small test payment is coming. At Phase 3: Core Group first, then donors via the next newsletter and the Donate page itself. Message is plain: overseas donors can now give by card; Pakistan donors keep Raast/bank. |
+| **Gate** | Phase 2a's end-to-end test donation, verified in the clinic's bank account. No announcement before it. The deploy itself stays human-triggered (`workflow_dispatch`, dated tag) as for every release. |
 | **Rollback trigger** | Clear the gateway-link setting. The button vanishes with no deploy. Trigger it on: a failed or missing settlement, the gateway suspending the account, a donor reporting a wrong payee name, or any privacy concern. Code rollback (re-deploy the previous tag) is only needed if the template itself is broken. |
 
 ## Parked, deliberately
@@ -177,7 +193,7 @@ donation has cleared. Empty by default, so merge and deploy change nothing visib
 | Donor accounts | Never required by a link-only flow; revisit only if recurring or repeat donors ask to see history |
 | Tracking which donations came from the site | The clinic wants to measure the button, **and** the privacy notice is updated. Umami's aggregate counts of button clicks are the lightest option; ask what any new event carries first |
 | Custom checkout / on-site card form | Never without a PCI-scoped design and a security review; hosted checkout covers the need |
-| Recurring (monthly) giving | Phase 2 passed **and** the gateway offers it and donors ask |
+| Recurring (monthly) giving | Phase 2b passed **and** the gateway offers it and donors ask |
 | Webhooks, success/cancel pages, automatic receipts | The clinic wants confirmation shown on-site; needs its own plan and a privacy review (D7) |
 | Stripe Atlas / foreign entity | Both Pakistani gateways refuse the clinic (D9) |
 
@@ -199,4 +215,4 @@ donation has cleared. Empty by default, so merge and deploy change nothing visib
 - Dawn, PayFast with Visa/Cybersource (2022): <https://dawn.com/news/1695275>
 - Safepay home page: <https://getsafepay.pk/>
 - Unofficial PayFast partner guide (do not rely on): <https://www.scribd.com/document/830160195/Partner-Guide99>
-- Repo: Plan 05, Plan 24, Plan 25, `docs/brand-guidelines.md` §2/§4, `docs/architecture-and-ai-brief.md` §5
+- Repo: Plan 05, Plan 24, Plan 25 (read from its branch), `docs/brand-guidelines.md` §2/§7, `docs/architecture-and-ai-brief.md` §5
