@@ -56,14 +56,65 @@ ABOUT_INTRO = (
     "<p>With sincere prayers and gratitude,<br/>Dr Amanullah and "
     "Dr Kausar Khurshid</p>"
 )
+ABOUT_TAGLINE = (
+    "Compassionate, Accessible, and Quality Healthcare for All. "
+    "Care That Reaches Everyone."
+)
 ABOUT_VISION = (
-    "<p>A healthy community where quality healthcare is accessible to all, "
-    "regardless of any discrimination.</p>"
+    "<p>A healthy and empowered community where everyone, regardless of their "
+    "economic circumstances, has equitable access to compassionate, affordable, "
+    "and quality healthcare.</p>"
 )
 ABOUT_MISSION = (
-    "<p>To provide cost-effective, compassionate, and accessible healthcare to "
-    "underserved communities across Swabi.</p>"
+    "<p>To improve the health and wellbeing of underserved communities by "
+    "providing accessible, compassionate, and quality primary healthcare, with "
+    "particular attention to poor and vulnerable populations. We strive to "
+    "reduce financial barriers to healthcare through low-cost medical services, "
+    "medicines, and financial assistance, while promoting disease prevention, "
+    "health awareness, and community engagement.</p>"
 )
+ABOUT_CORE_VALUES = [
+    (
+        "Compassion and empathy",
+        "We treat every patient with kindness, empathy, and respect, recognising "
+        "their individual needs, circumstances, and dignity.",
+    ),
+    (
+        "Equity and inclusiveness",
+        "We believe healthcare is a fundamental human need and strive to ensure "
+        "that no one is denied essential healthcare because of poverty, gender, "
+        "age, or social circumstances.",
+    ),
+    (
+        "Quality and patient safety",
+        "We are committed to providing safe, effective, and evidence-based "
+        "healthcare, maintaining professional standards and continuously "
+        "improving the quality of our services.",
+    ),
+    (
+        "Dignity and respect",
+        "We uphold the dignity, privacy, and rights of every individual and "
+        "ensure that all patients are treated fairly, without discrimination or "
+        "prejudice.",
+    ),
+    (
+        "Integrity and accountability",
+        "We uphold honesty, transparency, and responsible stewardship of "
+        "resources entrusted to us, remaining accountable to our patients, "
+        "supporters, and communities.",
+    ),
+    (
+        "Community partnership",
+        "We engage communities, work collaboratively with stakeholders, and "
+        "encourage collective responsibility for improving health and wellbeing.",
+    ),
+    (
+        "Commitment and continuous improvement",
+        "We continuously strive to strengthen our services, learn from "
+        "experience, embrace innovation, and respond to the evolving healthcare "
+        "needs of our communities.",
+    ),
+]
 ABOUT_OBJECTIVES = (
     "<ul>"
     "<li>To provide low-cost and accessible quality healthcare to "
@@ -352,7 +403,12 @@ class Command(BaseCommand):
     def _about(self, home):
         about = self._get(AboutPage, home, "About", "about")
         about.intro = ABOUT_INTRO
+        about.tagline = ABOUT_TAGLINE
         about.vision = ABOUT_VISION
+        about.core_values = [
+            ("value", {"name": name, "description": text})
+            for name, text in ABOUT_CORE_VALUES
+        ]
         about.mission = ABOUT_MISSION
         about.objectives = ABOUT_OBJECTIVES
         about.quality_of_care = ABOUT_QUALITY

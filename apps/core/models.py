@@ -390,6 +390,18 @@ class AboutPage(Page):
     founding_story = RichTextField(
         blank=True, help_text="Inauguration & first medical camp (PDF p.11–13)."
     )
+    tagline = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text="Guiding-philosophy line shown under the page title. Leave "
+        "empty to hide it.",
+    )
+    core_values = StreamField(
+        [("value", core_blocks.CoreValueBlock())],
+        blank=True,
+        help_text="The board-approved core values, one card each. Leave empty "
+        "to hide the whole section.",
+    )
     photos = StreamField(
         [("photo", core_blocks.ConsentedImageBlock())],
         blank=True,
@@ -400,9 +412,11 @@ class AboutPage(Page):
 
     content_panels = [
         *Page.content_panels,
+        FieldPanel("tagline"),
         FieldPanel("intro"),
         FieldPanel("vision"),
         FieldPanel("mission"),
+        FieldPanel("core_values"),
         FieldPanel("objectives"),
         FieldPanel("quality_of_care"),
         FieldPanel("founding_story"),

@@ -197,6 +197,23 @@ class ConsentedImageBlock(blocks.StructBlock):
 # --- Plan 11 D14: Newsletter redesign ("The Thandkoi Beacon") ---------------
 
 
+class CoreValueBlock(blocks.StructBlock):
+    """One of the clinic's board-approved core values (name + one sentence).
+
+    Rendered as a card by ``about_page.html`` — same ``.card`` vocabulary as
+    the Plan 03.5 card grid, so no new CSS.
+    """
+
+    name = blocks.CharBlock(max_length=80)
+    description = blocks.TextBlock(
+        max_length=400, help_text="One sentence, as approved by the board."
+    )
+
+    class Meta:
+        icon = "pick"
+        label = "Core value"
+
+
 class NewsletterStatBlock(blocks.StructBlock):
     """One card in a newsletter issue's impact-stat band."""
 

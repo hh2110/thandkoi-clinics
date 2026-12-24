@@ -137,7 +137,9 @@ class AboutPageFactory(_TreePageFactory):
     title = "About"
     slug = "about"
     vision = "<p>Health for all.</p>"
-    mission = "<p>Dignified primary care, free at the point of need.</p>"
+    mission = "<p>Dignified, low-cost primary care for those in need.</p>"
+    # tagline and core_values stay empty by default — they are opt-in, like
+    # the live page before an editor fills them.
 
 
 class TeamPageFactory(_TreePageFactory):

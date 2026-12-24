@@ -63,6 +63,8 @@ plan from 03.5 onward carries three lifecycle sections:
 
 | 27 | [Online donations](27-online-donations.md) — a "Donate by card" button linking to a Pakistani gateway's **hosted** checkout (Safepay or PayFast; both on the SBP's commercial-operations list as of 2 Sep 2026, charity eligibility unverified) for overseas donors, with Raast / bank transfer kept for donors in Pakistan. Link-only: no card data or API secrets on our server. The gateway link lives in a Wagtail site setting and the button is hidden until it is filled (that is the flag; clearing it is the rollback). Plan 25's privacy notice must change in the same PR. Phase 0 is human-only (registered entity, bank answer, gateway account, KYC). Plan 26 is taken by open PR #170. **Do not start Phase 1 until Plan 25 merges and Phase 0 passes** | 📝 Drafted |
 
+| 28 | [About page: vision, mission, core values](28-about-vision-values.md) — board-approved text on `/en/about/`: a tagline plus seven core-value cards, each hidden until filled (the flag). Mission says "low-cost", not "free" (maintainer, 2026-12-24). Copy is entered as a draft in the Wagtail admin after deploy | 🚧 In progress (preview) |
+
 **Legend:** ⬜ Not started · 📝 Drafted (plan written, not implemented) · 🚧 In progress · ⏸ Paused/parked (work stopped, not abandoned) · ✅ Done
 
 ## Out of scope (for now)

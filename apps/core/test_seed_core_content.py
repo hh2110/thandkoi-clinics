@@ -47,8 +47,10 @@ def test_content_lands_in_draft_not_live():
     assert about.vision == ""
     assert about.has_unpublished_changes
     draft = about.get_latest_revision_as_object()
-    assert "healthy community" in draft.vision
-    assert "cost-effective" in draft.mission
+    assert "healthy and empowered community" in draft.vision
+    assert "Care That Reaches Everyone" in draft.tagline
+    assert len(draft.core_values) == 7
+    assert "low-cost medical services" in draft.mission
 
     # Home body: empty live, two blocks in the draft (Plan 11 D13: the
     # "impact_stats" block was removed — superseded by the live impact
@@ -113,7 +115,7 @@ def test_publish_flag_makes_everything_live():
     _seed_tree()
     call_command("seed_core_content", publish=True)
 
-    assert "healthy community" in AboutPage.objects.get().vision
+    assert "healthy and empowered community" in AboutPage.objects.get().vision
     assert DonatePage.objects.get().live is True
     assert TeamPage.objects.get().members.count() == TEAM_TOTAL
     assert OurWorkPage.objects.get().services.count() == SERVICE_TOTAL
