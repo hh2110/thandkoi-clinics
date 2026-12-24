@@ -1682,6 +1682,39 @@ def test_about_page_renders_consented_photos(client, home_page):
     assert 'alt="Doctor and patient"' in content
 
 
+def test_about_page_renders_tagline_and_core_values_when_filled(client, home_page):
+    """Plan 28: tagline under the h1, values as cards under an h2 — so the
+    heading order is h1 → h2 → h3 with no level skipped."""
+    AboutPageFactory(
+        parent=home_page,
+        slug="about",
+        tagline="Care That Reaches Everyone.",
+        core_values=[
+            ("value", {"name": "Dignity and respect", "description": "Every person."}),
+            ("value", {"name": "Community partnership", "description": "Together."}),
+        ],
+    )
+    content = client.get("/en/about/").content.decode()
+    assert "Care That Reaches Everyone." in content
+    assert "Our guiding philosophy" in content
+    assert content.count("Dignity and respect") == 1
+    assert "Community partnership" in content
+    h1, h2, h3 = (content.index(t) for t in ("<h1", "Our core values", "<h3"))
+    assert h1 < h2 < h3
+    assert "<h3" in content and content.count('<h3 class="card__title">') == 2
+
+
+def test_about_page_without_tagline_or_values_renders_no_empty_sections(
+    client, home_page
+):
+    """The empty state is the rollback: an unfilled live page is unchanged."""
+    AboutPageFactory(parent=home_page, slug="about")
+    content = client.get("/en/about/").content.decode()
+    assert "Our core values" not in content
+    assert "Our guiding philosophy" not in content
+    assert "card-grid" not in content
+
+
 def test_about_page_never_renders_an_unconsented_photo(client, home_page):
     """Mirrors ``test_newsletter_never_renders_an_unconsented_photo`` — the
     render template's own consent check is what guarantees this, not just
