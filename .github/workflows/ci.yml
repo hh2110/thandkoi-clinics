@@ -133,4 +133,10 @@ jobs:
         run: |
           uv export --frozen --no-dev --format requirements-txt \
             --no-emit-project --no-hashes > requirements-audit.txt
-          uvx pip-audit --strict -r requirements-audit.txt
+          # Accepted finding (maintainer decision, 2026-12-24): Pillow 13.0.0,
+          # GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940, an ImageMath integer-division
+          # crash. Pillow 13.0.0 is the latest release and the advisory lists no
+          # fixed version. Nothing in apps/, config/, templates/ or scripts/
+          # uses ImageMath. REMOVE this ignore as soon as a fixed Pillow ships.
+          uvx pip-audit --strict -r requirements-audit.txt \
+            --ignore-vuln GHSA-rr9w-vmjp-9cg9
